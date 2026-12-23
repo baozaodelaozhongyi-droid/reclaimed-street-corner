@@ -863,13 +863,14 @@ export class AnimeOutlinePass extends Pass {
 // ============================================================================
 // High-Craft Procedural Canvas Textures (Zero OS-Font Tofu Boxes!)
 // ============================================================================
-function makeCanvasTex(width, height, drawFn, repeatX = 1, repeatY = 1, isColor = true) {
+function makeCanvasTex(width, height, drawFn, repeatX = 1, repeatY = 1, isColor = true, flipY = false) {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d');
   drawFn(ctx, width, height);
   const tex = new THREE.CanvasTexture(canvas);
+  tex.flipY = flipY;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(repeatX, repeatY);

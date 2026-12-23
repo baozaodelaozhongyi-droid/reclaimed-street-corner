@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages & Verify WebGL Renders
+name: Blender Sculpt GLB -> Verify WebGL -> Deploy GitHub Pages
 
 on:
   push:
@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  verify-and-build:
+  build-and-verify:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -26,10 +26,34 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Syntax check JS modules
+      - name: Syntax check Python & JS modules
         run: |
+          python3 -m py_compile blender_build.py
           node --check shaders.js
           node --check scene.js
+
+      - name: Cache Blender 4.2.5 LTS
+        id: cache-blender
+        uses: actions/cache@v4
+        with:
+          path: ~/blender-4.2.5-linux-x64
+          key: blender-4.2.5-linux-x64-v1
+
+      - name: Install Headless Blender 4.2.5 LTS & system GL libs
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxrender1 libxi6 libxxf86vm1 libxfixes3 libxkbcommon0 libsm6 libgl1 libglu1-mesa > /dev/null
+          if [ ! -x "$HOME/blender-4.2.5-linux-x64/blender" ]; then
+            curl -sSfL "https://download.blender.org/release/Blender4.2/blender-4.2.5-linux-x64.tar.xz" -o /tmp/blender.tar.xz
+            tar -xf /tmp/blender.tar.xz -C "$HOME"
+            rm -f /tmp/blender.tar.xz
+          fi
+          "$HOME/blender-4.2.5-linux-x64/blender" --version
+
+      - name: Sculpt High-Detail Diorama & Bake Crevice AO in Headless Blender
+        run: |
+          "$HOME/blender-4.2.5-linux-x64/blender" --background --python-exit-code 1 --python blender_build.py
+          ls -lh assets/
 
       - name: Install Playwright & Chromium for WebGL visual verification
         run: |
@@ -37,7 +61,7 @@ jobs:
           npm install --no-save playwright > /dev/null
           npx playwright install chromium
 
-      - name: Serve & Capture Multi-Angle WebGL Screenshots
+      - name: Serve & Capture Multi-Angle WebGL Screenshots of Blender GLB
         run: |
           mkdir -p renders
           python3 -m http.server 8123 &
@@ -64,24 +88,25 @@ jobs:
               });
 
               await page.goto("http://127.0.0.1:8123/index.html", { waitUntil: "networkidle" });
-              await page.waitForFunction(() => window.__DIORAMA_READY__ === true, { timeout: 25000 });
+              await page.waitForFunction(() => window.__DIORAMA_READY__ === true, { timeout: 45000 });
               await page.waitForTimeout(1500);
 
               const shots = [
-                ["01_hero",     [27.5, 17.5, 28.5],  [-0.6, 4.6, -0.5]],
-                ["02_interior", [7.6, 3.3, 1.8],     [-2.8, 1.9, -4.6]],
-                ["03_street",   [15.5, 6.5, 19.0],   [1.5, 1.8, 4.0]],
-                ["04_canopy",   [22.0, 25.0, 21.0],  [-1.4, 7.0, -1.4]],
-                ["05_cutaway",  [19.5, 4.5, 21.0],   [0.0, -0.6, 1.5]],
-                ["06_eastside", [24.5, 10.8, -13.5], [0.8, 3.4, -2.5]],
-                ["07_westside", [-25.0, 16.5, 22.5], [-1.2, 4.4, 0.5]],
+                ["01_hero",        [27.5, 17.5, 28.5],  [-0.6, 4.6, -0.5]],
+                ["02_interior",    [7.2, 3.3, 1.4],     [-2.8, 1.9, -4.8]],
+                ["03_street",      [15.5, 6.5, 19.0],   [1.5, 1.8, 4.0]],
+                ["04_car_closeup", [14.2, 3.8, 6.8],    [7.8, 1.1, 1.0]],
+                ["05_cutaway",     [19.5, 4.5, 21.0],   [0.0, -0.6, 1.5]],
+                ["06_eastside",    [24.5, 10.8, -13.5], [0.8, 3.4, -2.5]],
+                ["07_westside",    [-25.0, 16.5, 22.5], [-1.2, 4.4, 0.5]],
+                ["08_piano_view",  [2.5, 2.8, -1.8],    [-2.4, 1.5, -7.8]],
               ];
 
               for (const [name, pos, target] of shots) {
                 await page.evaluate(([p, t]) => {
                   window.__setCameraView__(p, t);
                 }, [pos, target]);
-                await page.waitForTimeout(350);
+                await page.waitForTimeout(400);
                 await page.screenshot({ path: `renders/${name}.png` });
                 console.log("Captured", name);
               }
@@ -91,23 +116,26 @@ jobs:
                 console.error("Runtime errors detected:\n" + errors.join("\n"));
                 process.exit(1);
               }
-              console.log("ALL RENDERS CLEAN: 0 console/page errors!");
+              console.log("ALL BLENDER GLB RENDERS CLEAN: 0 console/page errors!");
             })();
           '
           kill $SERVER_PID || true
 
-      - name: Upload Verification Screenshots
+      - name: Upload Verification Screenshots & Built GLB Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: diorama-renders
-          path: renders/*.png
+          name: blender-diorama-renders
+          path: |
+            renders/*.png
+            assets/diorama.glb
+            assets/scene_anchors.json
           retention-days: 7
 
       - name: Prepare static site for GitHub Pages
         run: |
           mkdir -p _site
           cp index.html shaders.js scene.js _site/
-          cp -r vendor _site/
+          cp -r vendor assets _site/
           touch _site/.nojekyll
 
       - name: Setup Pages
@@ -123,7 +151,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    needs: verify-and-build
+    needs: build-and-verify
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
