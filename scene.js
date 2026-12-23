@@ -50,7 +50,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0xdcf0eb, 0.0042);
+scene.fog = new THREE.FogExp2(0x9bd2e4, 0.0014);
 
 const camera = new THREE.PerspectiveCamera(
   38,
@@ -58,18 +58,18 @@ const camera = new THREE.PerspectiveCamera(
   0.25,
   260
 );
-// Default Hero 3/4 Collectible Diorama View (looking into the street corner + open sunny interior!)
-camera.position.set(24.5, 16.2, 25.5);
+// Default Hero 3/4 Collectible Diorama View (frames full banyan crown + cutaway base!)
+camera.position.set(27.5, 17.5, 28.5);
 
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(-0.6, 3.8, -0.4);
+controls.target.set(-0.6, 4.6, -0.5);
 controls.enableDamping = true;
 controls.dampingFactor = 0.055;
 controls.rotateSpeed = 0.72;
 controls.zoomSpeed = 0.9;
 controls.panSpeed = 0.65;
-controls.minDistance = 8.5;
-controls.maxDistance = 58.0;
+controls.minDistance = 8.0;
+controls.maxDistance = 62.0;
 controls.maxPolarAngle = Math.PI * 0.56;
 controls.minPolarAngle = 0.14;
 controls.update();
@@ -78,13 +78,13 @@ controls.update();
 const urlParams = new URLSearchParams(window.location.search);
 const shotPreset = urlParams.get('shot');
 const SHOT_PRESETS = {
-  hero:     { pos: [24.5, 16.2, 25.5], target: [-0.6, 3.8, -0.4] },
-  interior: { pos: [7.8, 3.8, 8.8],    target: [-3.2, 2.2, -4.2] },
-  street:   { pos: [14.5, 6.2, 18.0],  target: [1.5, 1.8, 3.8] },
-  canopy:   { pos: [19.0, 24.0, 17.5], target: [-1.8, 7.5, -1.8] },
-  cutaway:  { pos: [18.5, 4.2, 20.5],  target: [0.0, -0.8, 1.5] },
-  back34:   { pos: [-25.0, 16.0, 22.0],target: [-1.0, 4.2, 0.5] },
-  eastside: { pos: [24.5, 10.5, -12.0],target: [0.5, 3.5, -2.5] },
+  hero:     { pos: [27.5, 17.5, 28.5], target: [-0.6, 4.6, -0.5] },
+  interior: { pos: [6.4, 3.2, 6.4],    target: [-2.4, 1.9, -4.4] },
+  street:   { pos: [15.5, 6.5, 19.0],  target: [1.5, 1.8, 4.0] },
+  canopy:   { pos: [22.0, 25.0, 21.0], target: [-1.4, 7.0, -1.4] },
+  cutaway:  { pos: [19.5, 4.5, 21.0],  target: [0.0, -0.6, 1.5] },
+  back34:   { pos: [-25.0, 16.5, 22.5],target: [-1.2, 4.4, 0.5] },
+  eastside: { pos: [24.5, 10.8, -13.5],target: [0.8, 3.4, -2.5] },
 };
 if (shotPreset && SHOT_PRESETS[shotPreset]) {
   const s = SHOT_PRESETS[shotPreset];
@@ -154,9 +154,9 @@ composer.addPass(outlinePass);
 
 const bloomPass = new UnrealBloomPass(
   new THREE.Vector2(window.innerWidth, window.innerHeight),
-  0.26, // gentle luminous anime bloom
-  0.52,
-  0.86
+  0.22, // crisp luminous anime bloom ONLY on true bright sun glints & god-rays
+  0.46,
+  0.97
 );
 composer.addPass(bloomPass);
 composer.addPass(new OutputPass());
@@ -204,12 +204,12 @@ const M = {
     rimStrength: 0.12,
   }),
   asphalt: createCelMaterial({
-    color: 0x6f797e,
+    color: 0x909ca2,
     map: tex.asphaltRoad,
-    shadowTint: new THREE.Color(0x285664),
-    shadowTintStrength: 0.38,
-    dappleIntensity: 0.54,
-    rimStrength: 0.10,
+    shadowTint: new THREE.Color(0x286272),
+    shadowTintStrength: 0.36,
+    dappleIntensity: 0.68,
+    rimStrength: 0.12,
   }),
   sidewalk: createCelMaterial({
     color: 0xe2dfd2,
@@ -302,18 +302,20 @@ const M = {
     rimStrength: 0.16,
   }),
   moss: createCelMaterial({
-    color: 0x62b451,
-    shadowTint: new THREE.Color(0x236459),
+    color: 0x72be58,
+    map: tex.mossVelvet,
+    shadowTint: new THREE.Color(0x21645a),
     warmTint: new THREE.Color(0xfff09a),
     warmStrength: 0.24,
-    dappleIntensity: 0.44,
-    rimStrength: 0.26,
+    dappleIntensity: 0.48,
+    rimStrength: 0.24,
   }),
   mossBright: createCelMaterial({
-    color: 0x86cf52,
-    shadowTint: new THREE.Color(0x2d765c),
-    dappleIntensity: 0.42,
-    rimStrength: 0.30,
+    color: 0x92d65c,
+    map: tex.mossVelvet,
+    shadowTint: new THREE.Color(0x2c785c),
+    dappleIntensity: 0.46,
+    rimStrength: 0.28,
   }),
   bark: createCelMaterial({
     color: 0x8a7865,
@@ -505,8 +507,17 @@ function addTaperedTube(parent, points, rStart, rEnd, mat, tubularSegs = 24, rad
   return mesh;
 }
 
-// Reusable miniature moss cushion, fern cluster, wildflower cluster & ivy patch helpers
-const mossGeo = new THREE.DodecahedronGeometry(1, 1);
+// Reusable velvety multi-lobe moss turf, miniature leafy shrub, fern & wildflower helpers
+const mossGeo = new THREE.SphereGeometry(1, 10, 7);
+{
+  const mp = mossGeo.attributes.position;
+  for (let i = 0; i < mp.count; i++) {
+    const x = mp.getX(i), y = mp.getY(i), z = mp.getZ(i);
+    const bump = 1.0 + Math.sin(x * 5.2 + z * 4.7) * 0.18 + Math.cos(y * 6.0 + x * 3.1) * 0.12;
+    mp.setXYZ(i, x * bump, y < 0 ? y * 0.25 : y * bump * 0.72, z * bump);
+  }
+  mossGeo.computeVertexNormals();
+}
 const flowerStemGeo = new THREE.CylinderGeometry(0.015, 0.02, 1, 5);
 const petalGeo = new THREE.CircleGeometry(0.11, 6);
 const flowerColors = [0xfff5c2, 0xffd54f, 0xffa6b8, 0xffffff, 0xb8e6ff];
@@ -514,16 +525,55 @@ const flowerMats = flowerColors.map((c) =>
   createCelMaterial({ color: c, dappled: false, rimStrength: 0.35, side: THREE.DoubleSide })
 );
 
-function addMossCushion(parent, x, y, z, rx = 0.45, ry = 0.16, rz = 0.45, bright = false) {
-  return addMesh(
-    parent,
-    mossGeo,
-    bright ? M.mossBright : M.moss,
-    [x, y, z],
-    [rand(-0.15, 0.15), rand(0, Math.PI * 2), rand(-0.15, 0.15)],
-    [rx, ry, rz],
-    { cast: false, receive: true }
-  );
+function addMossCushion(parent, x, y, z, rx = 0.45, ry = 0.12, rz = 0.45, bright = false) {
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+  const lobes = rx > 0.6 ? 4 : 3;
+  for (let i = 0; i < lobes; i++) {
+    const ox = i === 0 ? 0 : rand(-rx * 0.48, rx * 0.48);
+    const oz = i === 0 ? 0 : rand(-rz * 0.48, rz * 0.48);
+    const sc = i === 0 ? 0.85 : rand(0.42, 0.68);
+    addMesh(
+      g,
+      mossGeo,
+      (bright || i % 2 === 1) ? M.mossBright : M.moss,
+      [ox, 0, oz],
+      [0, rand(0, Math.PI * 2), 0],
+      [rx * sc, Math.min(ry, 0.11) * rand(0.7, 1.1), rz * sc],
+      { cast: false, receive: true, noOutline: true }
+    );
+  }
+  parent.add(g);
+  return g;
+}
+
+// Painterly miniature leafy shrub (layered leaf-cluster cards + tiny blossoms, zero plastic spheres!)
+function addLeafyShrub(parent, x, y, z, scale = 0.65, worldOffset = null) {
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+  // Subtle dark-jade inner volume core
+  addMesh(g, mossGeo, M.canopyCore, [0, scale * 0.25, 0], [0, rand(0, 6), 0], [scale * 0.68, scale * 0.56, scale * 0.68], {
+    cast: true,
+    noOutline: true,
+  });
+  // Overlapping painterly leaf-cluster cards directly in shrub group (works inside rotated parents like car!)
+  const cardGeo = new THREE.PlaneGeometry(scale * 1.15, scale * 1.15);
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2 + rand(-0.3, 0.3);
+    const r = scale * rand(0.18, 0.56);
+    const ly = scale * rand(0.16, 0.66);
+    addMesh(
+      g,
+      cardGeo,
+      M.ivyCards,
+      [Math.cos(a) * r, ly, Math.sin(a) * r],
+      [rand(-0.7, 0.7), rand(0, Math.PI * 2), rand(-0.5, 0.5)],
+      [rand(0.75, 1.18), rand(0.75, 1.18), 1],
+      { cast: false, noOutline: true }
+    );
+  }
+  parent.add(g);
+  return g;
 }
 
 function addFernCluster(parent, x, y, z, scale = 1.0, frondCount = 7) {
@@ -797,35 +847,45 @@ function buildDioramaBase() {
       addCyl(g, r * 0.78, r * 0.78, 0.78, 10, M.darkMetal, [px, py, pz], rot, { cast: false });
     }
 
-    // Gnarled tree roots & cascading vines draping right over the square base edges!
+    // Gnarled tree roots & cascading vines hugging tightly over the square base edges!
     for (let i = 0; i < 6; i++) {
-      const along = -10.2 + i * 3.8 + rand(-0.8, 0.8);
+      const along = -10.2 + i * 3.8 + rand(-0.7, 0.7);
       const px = s.axis === 'z' ? along : s.val;
       const pz = s.axis === 'z' ? s.val : along;
-      const startY = (s.axis === 'z' && s.val < 0) || (s.axis === 'x' && s.val < 0) || along < 4.0 ? 0.22 : 0.02;
-      const dropLen = rand(1.9, 3.6);
+      const startY = (s.axis === 'z' && s.val < 0) || (s.axis === 'x' && s.val < 0) || along < 4.0 ? 0.22 : 0.01;
+      const dropLen = rand(1.9, 3.4);
       const pts = [
-        [px - s.dir[0] * 0.45, startY + 0.04, pz - s.dir[2] * 0.45],
-        [px + s.dir[0] * 0.16, startY - 0.18, pz + s.dir[2] * 0.16],
-        [px + s.dir[0] * 0.24 + (s.axis === 'z' ? rand(-0.35, 0.35) : 0), startY - dropLen * 0.48, pz + s.dir[2] * 0.24 + (s.axis === 'x' ? rand(-0.35, 0.35) : 0)],
-        [px + s.dir[0] * 0.18 + (s.axis === 'z' ? rand(-0.45, 0.45) : 0), startY - dropLen, pz + s.dir[2] * 0.18 + (s.axis === 'x' ? rand(-0.45, 0.45) : 0)],
+        [px - s.dir[0] * 0.42, startY + 0.02, pz - s.dir[2] * 0.42],
+        [px + s.dir[0] * 0.08, startY - 0.12, pz + s.dir[2] * 0.08],
+        [px + s.dir[0] * 0.14 + (s.axis === 'z' ? rand(-0.28, 0.28) : 0), startY - dropLen * 0.48, pz + s.dir[2] * 0.14 + (s.axis === 'x' ? rand(-0.28, 0.28) : 0)],
+        [px + s.dir[0] * 0.12 + (s.axis === 'z' ? rand(-0.42, 0.42) : 0), startY - dropLen, pz + s.dir[2] * 0.12 + (s.axis === 'x' ? rand(-0.42, 0.42) : 0)],
       ];
-      addTaperedTube(g, pts, rand(0.08, 0.14), 0.022, i % 2 === 0 ? M.bark : M.aerialRoot, 14, 6);
+      addTaperedTube(g, pts, rand(0.075, 0.12), 0.018, i % 2 === 0 ? M.bark : M.aerialRoot, 14, 6);
+      // Secondary small forked rootlet branching sideways across the cutaway soil
+      const midPt = pts[2];
+      addTaperedTube(
+        g,
+        [
+          midPt,
+          [midPt[0] + (s.axis === 'z' ? rand(-0.55, 0.55) : s.dir[0] * 0.08), midPt[1] - rand(0.5, 1.1), midPt[2] + (s.axis === 'x' ? rand(-0.55, 0.55) : s.dir[2] * 0.08)],
+        ],
+        0.042,
+        0.012,
+        M.bark,
+        8,
+        5
+      );
 
       // Hanging leafy vine clusters clinging down the cutaway edge
-      const axisTag = s.axis === 'z' ? (s.val > 0 ? '+Z' : '-Z') : (s.val > 0 ? '+X' : '-X');
-      for (let k = 0; k < 4; k++) {
-        const kt = 0.2 + k * 0.22;
+      for (let k = 0; k < 5; k++) {
+        const kt = 0.16 + k * 0.20;
         const vy = startY - dropLen * kt;
         pushCardTransform(
           ivyCardTransforms,
-          [px + s.dir[0] * 0.28 + rand(-0.18, 0.18), vy, pz + s.dir[2] * 0.28 + rand(-0.18, 0.18)],
+          [px + s.dir[0] * 0.20 + rand(-0.20, 0.20), vy, pz + s.dir[2] * 0.20 + rand(-0.20, 0.20)],
           [rand(-0.3, 0.3), s.rotY + rand(-0.4, 0.4), rand(0, 6)],
-          rand(0.52, 0.92)
+          rand(0.55, 0.96)
         );
-      }
-      if (axisTag === '+Z' && i === 2) {
-        addMossCushion(g, px, startY + 0.05, pz - 0.12, 0.55, 0.14, 0.38, true);
       }
     }
   }
@@ -1053,6 +1113,27 @@ function buildCornerBuilding() {
   addACUnit([-8.4, 2.45, 2.02], 0);
   addACUnit([-7.8, 9.75, -5.2], 0.35);
 
+  // Torn vintage striped cafe awning over South 1F storefront & rusty rainwater downspouts!
+  const awningGreen = createCelMaterial({ color: 0x39806c, side: THREE.DoubleSide, dappleIntensity: 0.42 });
+  const awningCream = createCelMaterial({ color: 0xf0e8d0, side: THREE.DoubleSide, dappleIntensity: 0.42 });
+  for (let st = 0; st < 7; st++) {
+    const sx = -2.0 + st * 0.56;
+    const len = st === 4 ? 0.65 : st === 5 ? 0.92 : 1.15; // torn ragged edge!
+    addBox(g, 0.54, 0.04, len, st % 2 === 0 ? awningGreen : awningCream, [sx, 3.32 - len * 0.18, 1.85 + len * 0.44], [0.34, 0, rand(-0.04, 0.04)]);
+  }
+  // Rusty exterior rainwater downspout pipes clinging down building corners
+  addCyl(g, 0.065, 0.065, 8.8, 8, M.rustDark, [-9.66, 4.65, 1.72]);
+  addCyl(g, 0.065, 0.065, 8.8, 8, M.rustDark, [1.72, 4.65, -9.66]);
+  // Exposed structural concrete ceiling beams under 2F slab & dangling broken fluorescent lamp!
+  addBox(g, 11.1, 0.24, 0.28, M.concreteSlab, [-3.9, 3.28, -6.5]);
+  addBox(g, 0.28, 0.24, 5.8, M.concreteSlab, [-4.2, 3.28, -6.6]);
+  const fluor = new THREE.Group();
+  fluor.position.set(-5.8, 2.95, -6.2);
+  fluor.rotation.set(0.18, 0.1, -0.32);
+  addBox(fluor, 1.45, 0.08, 0.16, M.creamPaint, [0, 0, 0]);
+  addCyl(fluor, 0.025, 0.025, 1.38, 6, M.glassBroken, [0, -0.06, 0], [0, 0, Math.PI / 2], { cast: false, noOutline: true });
+  g.add(fluor);
+
   // Exterior Concrete Stair Flight Inside West Wall (1F -> 2F)
   for (let step = 0; step < 12; step++) {
     const t = step / 11;
@@ -1126,20 +1207,34 @@ function buildBuildingInterior() {
   const g = new THREE.Group();
   diorama.add(g);
 
-  // --- 1F Shallow Flooded Water Pond (室内地面积水成浅塘) ---
-  const indoorWaterGeo = new THREE.CircleGeometry(3.25, 32);
+  // --- 1F Shallow Flooded Water Pond (strictly clipped inside 1F walls — ZERO bleed outside!) ---
+  const inWaterShape = new THREE.Shape();
+  // Shape coords (x, -z) -> world x in [-4.0, 1.46], z in [-3.8, 1.46]
+  inWaterShape.moveTo(-3.9, 1.9);
+  inWaterShape.quadraticCurveTo(-2.6, 3.85, -0.5, 3.65);
+  inWaterShape.quadraticCurveTo(1.48, 3.40, 1.48, 1.25);
+  inWaterShape.lineTo(1.48, -1.46);
+  inWaterShape.lineTo(-2.25, -1.46);
+  inWaterShape.quadraticCurveTo(-3.85, -1.15, -3.9, 1.9);
+  const indoorWaterGeo = new THREE.ShapeGeometry(inWaterShape, 18);
   indoorWaterGeo.rotateX(-Math.PI / 2);
+  // Normalize UVs [0..1] across pool extents so radial edge foam & shimmer work cleanly
+  const iwPos = indoorWaterGeo.attributes.position;
+  const iwUv = indoorWaterGeo.attributes.uv;
+  for (let i = 0; i < iwPos.count; i++) {
+    iwUv.setXY(i, (iwPos.getX(i) + 4.0) / 5.55, (iwPos.getZ(i) + 3.85) / 5.4);
+  }
   const indoorWaterMat = createWaterMaterial({
-    shallowColor: new THREE.Color(0x88f0df),
-    deepColor: new THREE.Color(0x3ab5b0),
-    skyColor: new THREE.Color(0xfff6dc),
-    opacity: 0.62,
+    shallowColor: new THREE.Color(0x52e0cc),
+    deepColor: new THREE.Color(0x1f9296),
+    skyColor: new THREE.Color(0xbceef2),
+    opacity: 0.42,
     flowDir: new THREE.Vector2(0.03, 0.05),
-    rippleCenter1: new THREE.Vector2(-0.8, -1.5),
-    rippleCenter2: new THREE.Vector2(-2.2, -0.4),
+    rippleCenter1: new THREE.Vector2(-0.8, -1.4),
+    rippleCenter2: new THREE.Vector2(-2.1, -0.3),
     indoor: true,
   });
-  addMesh(g, indoorWaterGeo, indoorWaterMat, [-1.25, 0.36, -1.45], [0, 0, 0], [1.15, 1, 1.02], {
+  addMesh(g, indoorWaterGeo, indoorWaterMat, [0, 0.35, 0], [0, 0, 0], [1, 1, 1], {
     cast: false,
     receive: false,
     noOutline: true,
@@ -1437,20 +1532,23 @@ function buildBanyanTree() {
   const cx = -4.3;
   const cz = -4.3;
 
-  // 7 entwined sculptural trunk strands forming an iconic gnarled multi-trunk banyan core!
-  for (let i = 0; i < 7; i++) {
-    const ang = (i / 7) * Math.PI * 2;
-    const spreadBase = rand(0.95, 1.85);
-    const twist = rand(0.35, 0.75);
+  // 9 entwined sculptural trunk strands forming an iconic gnarled multi-trunk banyan core!
+  for (let i = 0; i < 9; i++) {
+    const ang = (i / 9) * Math.PI * 2;
+    const spreadBase = rand(0.95, 1.95);
+    const twist = rand(0.35, 0.72);
     const pts = [
-      [cx + Math.cos(ang) * spreadBase * 1.4, 0.26, cz + Math.sin(ang) * spreadBase * 1.4],
-      [cx + Math.cos(ang + 0.15) * spreadBase * 0.75, 1.8, cz + Math.sin(ang + 0.15) * spreadBase * 0.75],
-      [cx + Math.cos(ang + twist * 0.4) * 0.55, 4.6, cz + Math.sin(ang + twist * 0.4) * 0.55],
-      [cx + Math.cos(ang + twist * 0.8) * 0.48, 7.6, cz + Math.sin(ang + twist * 0.8) * 0.48],
+      [cx + Math.cos(ang) * spreadBase * 1.42, 0.26, cz + Math.sin(ang) * spreadBase * 1.42],
+      [cx + Math.cos(ang + 0.14) * spreadBase * 0.78, 2.0, cz + Math.sin(ang + 0.14) * spreadBase * 0.78],
+      [cx + Math.cos(ang + twist * 0.38) * 0.64, 4.6, cz + Math.sin(ang + twist * 0.38) * 0.64],
+      [cx + Math.cos(ang + twist * 0.76) * 0.56, 7.6, cz + Math.sin(ang + twist * 0.76) * 0.56],
       [cx + Math.cos(ang + twist) * 0.78, 10.2, cz + Math.sin(ang + twist) * 0.78],
     ];
-    addTaperedTube(g, pts, rand(0.42, 0.58), rand(0.28, 0.42), M.bark, 26, 8);
+    addTaperedTube(g, pts, rand(0.42, 0.60), rand(0.28, 0.42), M.bark, 26, 8);
   }
+  // Extra thick strangling root wraps gripping the broken 2F & 3F concrete edges cleanly
+  addTaperedTube(g, [[cx + 0.6, 4.8, cz + 0.8], [-3.2, 3.65, -3.4], [-3.9, 3.42, -2.5], [-4.1, 2.2, -2.1], [-3.9, 0.30, -1.8]], 0.24, 0.08, M.bark, 18, 6);
+  addTaperedTube(g, [[cx - 0.5, 7.8, cz + 0.7], [-5.4, 6.65, -2.8], [-5.9, 6.35, -1.8], [-5.6, 3.8, -1.5], [-5.2, 0.30, -1.2]], 0.22, 0.07, M.bark, 18, 6);
 
   // Dramatic spreading surface buttress roots gripping the 1F tile floor & squeezing out through wall cracks
   const floorRootTargets = [
@@ -1480,68 +1578,56 @@ function buildBanyanTree() {
   }
 
   // Sweeping Primary Canopy Limbs crowning the ENTIRE miniature diorama!
-  // Carefully architected so limbs spread grandly across building + street corner while leaving sunlit skylight gaps!
+  // Gracefully proportioned umbrella crown (y = 10.5..14.4) that fits completely inside the Hero frame!
   const limbs = [
-    // Over SE street corner & intersection (casts cool emerald shade + dancing dappled spots!)
-    { pts: [[cx + 0.5, 9.6, cz + 0.5], [-1.2, 11.4, -1.2], [2.2, 12.2, 1.6], [5.8, 11.6, 4.4]], r0: 0.54, r1: 0.16, crown: [4.6, 12.6, 3.6], rad: 3.9 },
-    // Over East street & half-buried car
-    { pts: [[cx + 0.6, 9.8, cz], [-0.4, 11.8, -3.5], [3.6, 12.4, -2.6], [7.2, 11.4, -1.0]], r0: 0.50, r1: 0.14, crown: [6.0, 12.5, -1.4], rad: 3.6 },
-    // Over NE kiosk & sidewalk
-    { pts: [[cx + 0.4, 9.9, cz - 0.5], [-1.0, 12.2, -6.4], [2.4, 12.6, -7.2], [5.4, 11.8, -7.0]], r0: 0.46, r1: 0.13, crown: [3.6, 13.0, -6.8], rad: 3.6 },
-    // High majestic central dome crown
-    { pts: [[cx, 9.8, cz], [-3.8, 12.5, -4.2], [-2.5, 14.5, -3.5], [-1.2, 15.2, -2.6]], r0: 0.56, r1: 0.18, crown: [-1.8, 15.3, -3.0], rad: 4.3 },
-    // Over NW roof & water tank
-    { pts: [[cx - 0.5, 9.8, cz - 0.5], [-6.5, 12.0, -6.6], [-8.8, 12.4, -8.2]], r0: 0.48, r1: 0.15, crown: [-7.6, 13.4, -7.4], rad: 3.8 },
-    // Over West facade & broken overpass
-    { pts: [[cx - 0.6, 9.6, cz + 0.2], [-7.2, 11.6, -2.0], [-9.4, 11.9, 1.5], [-9.2, 11.2, 4.8]], r0: 0.48, r1: 0.14, crown: [-8.4, 12.4, 2.2], rad: 3.7 },
-    // Over South sidewalk, vending machine & stream
-    { pts: [[cx, 9.5, cz + 0.6], [-3.4, 11.5, -0.4], [-2.4, 12.0, 3.2], [-1.6, 11.4, 6.2]], r0: 0.48, r1: 0.14, crown: [-2.2, 12.5, 4.2], rad: 3.6 },
-    // North high sweeping bough
-    { pts: [[cx - 0.2, 10.0, cz - 0.6], [-4.5, 12.8, -7.2], [-4.0, 13.6, -9.6]], r0: 0.42, r1: 0.13, crown: [-4.0, 14.2, -8.6], rad: 3.4 },
+    { pts: [[cx + 0.5, 9.6, cz + 0.5], [-1.2, 11.2, -1.2], [2.2, 11.8, 1.6], [5.4, 11.2, 4.0]], r0: 0.54, r1: 0.16, crown: [4.2, 12.1, 3.2], rad: 3.5 },
+    { pts: [[cx + 0.6, 9.8, cz], [-0.4, 11.5, -3.5], [3.6, 12.0, -2.6], [6.8, 11.1, -1.2]], r0: 0.50, r1: 0.14, crown: [5.6, 12.1, -1.5], rad: 3.3 },
+    { pts: [[cx + 0.4, 9.9, cz - 0.5], [-1.0, 11.8, -6.2], [2.2, 12.2, -7.0], [5.0, 11.5, -6.8]], r0: 0.46, r1: 0.13, crown: [3.4, 12.4, -6.6], rad: 3.2 },
+    { pts: [[cx, 9.8, cz], [-3.8, 12.2, -4.2], [-2.5, 13.6, -3.5], [-1.4, 14.0, -2.8]], r0: 0.56, r1: 0.18, crown: [-2.0, 14.0, -3.2], rad: 3.7 },
+    { pts: [[cx - 0.5, 9.8, cz - 0.5], [-6.4, 11.7, -6.4], [-8.5, 12.0, -7.8]], r0: 0.48, r1: 0.15, crown: [-7.4, 12.7, -7.0], rad: 3.4 },
+    { pts: [[cx - 0.6, 9.6, cz + 0.2], [-7.0, 11.3, -2.0], [-9.0, 11.5, 1.4], [-8.8, 10.9, 4.4]], r0: 0.48, r1: 0.14, crown: [-8.0, 11.9, 2.0], rad: 3.3 },
+    { pts: [[cx, 9.5, cz + 0.6], [-3.4, 11.2, -0.4], [-2.4, 11.6, 3.0], [-1.6, 11.0, 5.8]], r0: 0.48, r1: 0.14, crown: [-2.2, 12.0, 3.8], rad: 3.3 },
+    { pts: [[cx - 0.2, 10.0, cz - 0.6], [-4.5, 12.3, -7.0], [-4.0, 13.0, -9.2]], r0: 0.42, r1: 0.13, crown: [-4.0, 13.3, -8.2], rad: 3.1 },
   ];
 
-  // Collect foliage core puffs + painterly backlit leaf-cluster cards across every limb crown!
   const canopyPuffs = [];
   for (const limb of limbs) {
     addTaperedTube(g, limb.pts, limb.r0, limb.r1, M.bark, 22, 7);
 
-    // Add 2 secondary fork twigs off each main limb
     const pMid = limb.pts[Math.floor(limb.pts.length * 0.55)];
     const pEnd = limb.pts[limb.pts.length - 1];
     for (let s = 0; s < 2; s++) {
       const forkTip = [
-        THREE.MathUtils.lerp(pMid[0], pEnd[0], 0.6) + rand(-2.4, 2.4),
-        pEnd[1] + rand(0.6, 2.2),
-        THREE.MathUtils.lerp(pMid[2], pEnd[2], 0.6) + rand(-2.4, 2.4),
+        THREE.MathUtils.lerp(pMid[0], pEnd[0], 0.6) + rand(-2.1, 2.1),
+        pEnd[1] + rand(0.4, 1.5),
+        THREE.MathUtils.lerp(pMid[2], pEnd[2], 0.6) + rand(-2.1, 2.1),
       ];
       addTaperedTube(g, [pMid, forkTip], limb.r0 * 0.45, 0.08, M.bark, 12, 5);
-      canopyPuffs.push({ center: forkTip, r: limb.rad * rand(0.55, 0.72) });
+      canopyPuffs.push({ center: forkTip, r: limb.rad * rand(0.46, 0.62) });
     }
 
-    // Main billowy canopy cloud lobes per limb (flatter anime umbrella silhouette!)
     const [ccx, ccy, ccz] = limb.crown;
-    canopyPuffs.push({ center: [ccx, ccy, ccz], r: limb.rad * 0.78 });
+    canopyPuffs.push({ center: [ccx, ccy, ccz], r: limb.rad * 0.68 });
     for (let k = 0; k < 4; k++) {
       const a = (k / 4) * Math.PI * 2 + rand(-0.4, 0.4);
-      const d = limb.rad * rand(0.42, 0.68);
+      const d = limb.rad * rand(0.40, 0.64);
       canopyPuffs.push({
-        center: [ccx + Math.cos(a) * d, ccy + rand(-0.55, 0.85), ccz + Math.sin(a) * d],
-        r: limb.rad * rand(0.45, 0.66),
+        center: [ccx + Math.cos(a) * d, ccy + rand(-0.45, 0.62), ccz + Math.sin(a) * d],
+        r: limb.rad * rand(0.38, 0.56),
       });
     }
   }
 
-  // Build Smooth Normal-Transferred Anime Canopy Volume Core (InstancedMesh)
-  // Smooth icosahedron puffs give lush cel-shaded shadow bands & cast real crisp dappled shadows!
-  const puffGeo = new THREE.IcosahedronGeometry(1, 2);
-  // Gently flatten underside & organic bump for classic Makoto Shinkai / Ghibli tree clouds
+  // Smooth High-Segment Organic Foliage Volume Core (ZERO low-poly faceted triangles!)
+  // Enveloped densely by ~1,650 crisp painterly leaf-cluster cards for a true Ghibli/Shinkai canopy!
+  const puffGeo = new THREE.SphereGeometry(1, 18, 12);
   const pPos = puffGeo.attributes.position;
   for (let i = 0; i < pPos.count; i++) {
     const vx = pPos.getX(i);
     const vy = pPos.getY(i);
     const vz = pPos.getZ(i);
-    const lump = 1.0 + Math.sin(vx * 3.8 + vz * 2.4) * 0.12 + Math.cos(vy * 4.2) * 0.08;
-    const flatY = vy < 0 ? vy * 0.58 : vy * 0.78;
+    const lump = 1.0 + Math.sin(vx * 3.4 + vz * 2.7) * 0.10 + Math.cos(vy * 3.8 + vx * 2.1) * 0.08;
+    const flatY = vy < 0 ? vy * 0.52 : vy * 0.72;
     pPos.setXYZ(i, vx * lump, flatY * lump, vz * lump);
   }
   puffGeo.computeVertexNormals();
@@ -1549,30 +1635,31 @@ function buildBanyanTree() {
   const puffInst = new THREE.InstancedMesh(puffGeo, M.canopyCore, canopyPuffs.length);
   puffInst.castShadow = true;
   puffInst.receiveShadow = true;
-  puffInst.userData.noOutline = true; // Keep leafy canopy painterly & soft without harsh outlines!
+  puffInst.userData.noOutline = true;
   const dummy = new THREE.Object3D();
   for (let i = 0; i < canopyPuffs.length; i++) {
     const pf = canopyPuffs[i];
     dummy.position.set(pf.center[0], pf.center[1], pf.center[2]);
-    dummy.rotation.set(rand(-0.2, 0.2), rand(0, Math.PI * 2), rand(-0.2, 0.2));
-    dummy.scale.set(pf.r * rand(0.95, 1.18), pf.r * rand(0.75, 0.96), pf.r * rand(0.95, 1.18));
+    dummy.rotation.set(rand(-0.18, 0.18), rand(0, Math.PI * 2), rand(-0.18, 0.18));
+    // Core tucked slightly inside the leaf-card envelope so silhouette is 100% crisp leaves!
+    dummy.scale.set(pf.r * rand(0.84, 0.98), pf.r * rand(0.68, 0.84), pf.r * rand(0.84, 0.98));
     dummy.updateMatrix();
     puffInst.setMatrixAt(i, dummy.matrix);
 
-    // Coat outer crown surface with 10 painterly translucent backlit leaf-cluster cards!
-    const cardsPerPuff = 11;
+    // Dense painterly banyan leaf-cluster cards breaking up EVERY smooth edge into luminous foliage!
+    const cardsPerPuff = 30;
     for (let c = 0; c < cardsPerPuff; c++) {
       const theta = rand(0, Math.PI * 2);
-      const phi = rand(0.15, Math.PI * 0.78);
-      const rad = pf.r * rand(0.74, 1.08);
+      const phi = rand(0.08, Math.PI * 0.86);
+      const rad = pf.r * rand(0.76, 1.18);
       const lx = pf.center[0] + Math.sin(phi) * Math.cos(theta) * rad;
-      const ly = pf.center[1] + Math.cos(phi) * rad * 0.66;
+      const ly = pf.center[1] + Math.cos(phi) * rad * 0.62;
       const lz = pf.center[2] + Math.sin(phi) * Math.sin(theta) * rad;
       pushCardTransform(
         canopyCardTransforms,
         [lx, ly, lz],
-        [rand(-0.85, 0.85), rand(0, Math.PI * 2), rand(-0.6, 0.6)],
-        rand(1.45, 2.55)
+        [rand(-1.05, 1.05), rand(0, Math.PI * 2), rand(-0.75, 0.75)],
+        rand(1.35, 2.35)
       );
     }
   }
@@ -1668,11 +1755,13 @@ function buildStreetCornerProps() {
     const len = rand(0.65, 1.35);
     addTube(overpass, [[rx, 4.74, rz], [rx + len * 0.5, 4.66, rz + rand(-0.1, 0.1)], [rx + len, 4.25 - rand(0.1, 0.45), rz + rand(-0.18, 0.18)]], 0.026, M.rust, 8, 5);
   }
-  // Overpass top grass, wildflowers, & hanging vines
-  addMossCushion(overpass, -6.2, 5.08, 7.0, 1.35, 0.18, 1.15, true);
-  addMossCushion(overpass, -9.2, 5.08, 6.4, 1.25, 0.16, 0.95, false);
-  addFernCluster(overpass, -5.8, 5.08, 6.6, 0.95, 7);
-  addWildflowerPatch(overpass, -6.8, 5.08, 7.6, 8, 0.95);
+  // Overpass top mossy turf, lush shrubs, ferns, wildflowers, & hanging vines (no flat pancakes!)
+  addMossCushion(overpass, -6.2, 5.06, 7.0, 1.25, 0.10, 1.05, true);
+  addMossCushion(overpass, -9.2, 5.06, 6.4, 1.15, 0.09, 0.85, false);
+  addLeafyShrub(overpass, -6.6, 5.06, 6.3, 0.65);
+  addFernCluster(overpass, -5.8, 5.06, 7.1, 0.95, 8);
+  addGrassTuft(overpass, -7.8, 5.06, 7.8, 12, 0.30, 0.65);
+  addWildflowerPatch(overpass, -6.8, 5.06, 7.6, 10, 1.05);
   for (let v = 0; v < 6; v++) {
     const vz = 5.8 + v * 0.55;
     const vLen = rand(1.6, 3.2);
@@ -1818,12 +1907,31 @@ function buildStreetCornerProps() {
   addMesh(vend, new THREE.ShapeGeometry(vShard), M.glassBroken, [-0.50, 0.90, 0.40], [0, 0.12, 0], [1, 1, 1], { cast: false, noOutline: true });
   addMesh(vend, new THREE.ShapeGeometry(vShard), M.glassBroken, [0.50, 1.72, 0.40], [0, -0.14, Math.PI], [0.9, 0.85, 1], { cast: false, noOutline: true });
   // LUSH WEEDS, FERNS & WILDFLOWERS SPROUTING RIGHT OUT OF THE BROKEN DISPLAY & PICKUP SLOT!
-  addMossCushion(vend, -0.18, 0.95, 0.38, 0.36, 0.14, 0.24, true);
-  addFernCluster(vend, -0.12, 0.96, 0.40, 0.65, 6);
-  addGrassTuft(vend, 0.18, 0.94, 0.40, 9, 0.28, 0.52);
-  addWildflowerPatch(vend, 0.04, 1.02, 0.44, 5, 0.32);
+  addMossCushion(vend, -0.18, 0.94, 0.38, 0.34, 0.09, 0.22, true);
+  addFernCluster(vend, -0.12, 0.94, 0.40, 0.65, 6);
+  addGrassTuft(vend, 0.18, 0.92, 0.40, 9, 0.28, 0.52);
+  addWildflowerPatch(vend, 0.04, 1.00, 0.44, 5, 0.32);
   addGrassTuft(vend, -0.15, 0.32, 0.42, 8, 0.24, 0.46); // sprouting from pickup flap!
-  addMossCushion(vend, 0.22, 2.14, 0.0, 0.48, 0.14, 0.36, true); // mossy cap on roof
+  addMossCushion(vend, 0.22, 2.13, 0.0, 0.44, 0.08, 0.32, true);
+  addGrassTuft(vend, 0.24, 2.14, 0.04, 6, 0.20, 0.38);
+
+  // Classic Japanese vending-machine-side aluminum/PET recycling bin + plastic bottle crate!
+  const bin = new THREE.Group();
+  bin.position.set(-2.35, 0.24, 2.38);
+  bin.rotation.y = -0.08;
+  addBox(bin, 0.48, 0.86, 0.42, M.steel, [0, 0.43, 0]);
+  addBox(bin, 0.50, 0.12, 0.44, M.rust, [0, 0.06, 0]);
+  addCyl(bin, 0.075, 0.075, 0.04, 10, M.darkMetal, [-0.11, 0.72, 0.21], [Math.PI / 2, 0, 0]);
+  addCyl(bin, 0.075, 0.075, 0.04, 10, M.darkMetal, [0.11, 0.72, 0.21], [Math.PI / 2, 0, 0]);
+  g.add(bin);
+
+  // Street-corner weathered white Japanese steel pedestrian bollards along rounded curb!
+  const bollardSpots = [[3.95, 1.9], [3.55, 2.95], [2.75, 3.72]];
+  for (let i = 0; i < bollardSpots.length; i++) {
+    const [bx, bz] = bollardSpots[i];
+    addCyl(g, 0.052, 0.058, 0.72, 8, M.creamPaint, [bx, 0.60, bz], [rand(-0.08, 0.08), 0, rand(-0.08, 0.08)]);
+    addCyl(g, 0.056, 0.056, 0.08, 8, M.rust, [bx, 0.86, bz]);
+  }
 
   // --- 5.5 Vine-Engulfed Newsstand / Kiosk (被藤蔓吞没的报刊亭) on East Sidewalk ---
   const kiosk = new THREE.Group();
@@ -1843,28 +1951,30 @@ function buildStreetCornerProps() {
   // Slanted corrugated awning roof & weathered fascia sign
   addBox(kiosk, 1.98, 0.12, 2.74, M.rust, [0.22, 2.48, 0], [0, 0, -0.18]);
   addMesh(kiosk, new THREE.PlaneGeometry(2.25, 0.44), M.kioskSign, [1.22, 2.30, 0], [0, Math.PI / 2, 0]);
-  // Thick mossy roof carpet & cascading ivy vines completely swallowing the kiosk!
-  addMossCushion(kiosk, 0.15, 2.58, -0.4, 0.95, 0.22, 1.15, true);
-  addMossCushion(kiosk, 0.25, 2.55, 0.65, 0.82, 0.18, 0.85, false);
-  addFernCluster(kiosk, 0.12, 2.66, 0.0, 0.85, 7);
-  sprinkleWallVines(3.96, 0.5, -7.5, 3.96, 2.6, -4.9, '+X', 34, true);
-  sprinkleWallVines(2.45, 0.6, -4.88, 3.9, 2.5, -4.88, '+Z', 16, false);
+  // Thick mossy roof carpet, leafy shrub tufts & cascading ivy vines swallowing the kiosk!
+  addMossCushion(kiosk, 0.15, 2.54, -0.4, 0.85, 0.10, 1.05, true);
+  addMossCushion(kiosk, 0.25, 2.52, 0.65, 0.74, 0.09, 0.78, false);
+  addLeafyShrub(kiosk, 0.10, 2.56, -0.35, 0.58);
+  addFernCluster(kiosk, 0.18, 2.56, 0.35, 0.82, 7);
+  sprinkleWallVines(3.96, 0.5, -7.5, 3.96, 2.6, -4.9, '+X', 38, true);
+  sprinkleWallVines(2.45, 0.6, -4.88, 3.9, 2.5, -4.88, '+Z', 18, false);
 
   // --- 5.6 Fallen Pillar Billboard (倒地的立柱广告牌) on East Roadside ---
-  // Snapped concrete footing + base stub at (9.8, 0, -8.8)
-  addCyl(g, 0.36, 0.44, 0.58, 10, M.concreteSlab, [9.8, 0.28, -8.8]);
-  addCyl(g, 0.14, 0.14, 0.52, 8, M.rustDark, [9.8, 0.65, -8.8], [0.28, 0, 0.25]);
-  // Fallen post + large tilted nostalgic billboard resting diagonally across the East road!
+  // Snapped concrete footing + bent rusty rebar stub at (9.8, 0, -8.8)
+  addCyl(g, 0.36, 0.44, 0.54, 10, M.concreteSlab, [9.8, 0.26, -8.8]);
+  addCyl(g, 0.13, 0.14, 0.44, 8, M.rustDark, [9.8, 0.62, -8.8], [0.35, 0, 0.22]);
+  // Fallen steel post + nostalgic billboard resting naturally on the East asphalt!
   const bb = new THREE.Group();
-  bb.position.set(8.2, 0.22, -6.7);
-  bb.rotation.set(0.14, -0.62, 1.38); // collapsed onto asphalt!
-  addCyl(bb, 0.12, 0.14, 4.4, 8, M.rust, [0, -0.4, 0]);
-  addBox(bb, 3.65, 1.88, 0.18, M.rustDark, [0, 1.65, 0]);
-  addMesh(bb, new THREE.PlaneGeometry(3.46, 1.70), M.billboardAd, [0, 1.65, 0.10]);
-  addMesh(bb, new THREE.PlaneGeometry(3.46, 1.70), M.billboardAd, [0, 1.65, -0.10], [0, Math.PI, 0]);
+  bb.position.set(8.35, 0.16, -6.95);
+  bb.rotation.set(1.26, -0.46, 0.14); // collapsed flat-angled onto the road surface!
+  addCyl(bb, 0.11, 0.13, 2.25, 8, M.rust, [0, -1.1, 0]);
+  addBox(bb, 3.45, 1.78, 0.18, M.rustDark, [0, 0.85, 0]);
+  addMesh(bb, new THREE.PlaneGeometry(3.26, 1.60), M.billboardAd, [0, 0.85, 0.10]);
+  addMesh(bb, new THREE.PlaneGeometry(3.26, 1.60), M.billboardAd, [0, 0.85, -0.10], [0, Math.PI, 0]);
   g.add(bb);
   addGrassTuft(g, 7.6, 0.01, -5.8, 9, 0.28, 0.55);
-  addMossCushion(g, 8.6, 0.18, -7.1, 0.65, 0.16, 0.55, true);
+  addMossCushion(g, 8.7, 0.08, -7.3, 0.62, 0.09, 0.52, true);
+  sprinkleWallVines(7.2, 0.25, -7.2, 9.2, 0.85, -6.4, 'top', 14, false);
 
   // --- 5.7 Rusted Bicycle (生锈的自行车) & Stacked Tires (堆叠轮胎) ---
   const bike = new THREE.Group();
@@ -1939,8 +2049,8 @@ function buildStreetCornerProps() {
   addFernCluster(g, -9.1, 0.86, 2.65, 0.95, 8);
   addFernCluster(g, -8.1, 0.86, 3.05, 0.88, 7);
   addWildflowerPatch(g, -8.6, 0.86, 2.85, 12, 0.95);
-  // Small lush bush puff in flowerbed
-  addMesh(g, new THREE.DodecahedronGeometry(0.65, 1), M.canopyCore, [-9.35, 1.25, 2.55], [0, 0, 0], [1.1, 0.85, 1.0], { noOutline: true });
+  // Lush painterly shrub in raised flowerbed (zero plastic spheres!)
+  addLeafyShrub(g, -9.25, 0.86, 2.65, 0.72);
 
   // --- 5.10 Pushed-Open Manhole Cover (被顶开的井盖) ---
   const mhX = 6.0;
@@ -2000,14 +2110,14 @@ function buildStreetCornerProps() {
   streamGeo.computeVertexNormals();
   addMesh(g, streamGeo, streamMat, [0, 0, 0], [0, 0, 0], [1, 1, 1], { cast: false, receive: false, noOutline: true });
 
-  // Main Clear Street-Corner Pond Water Surface (sitting at y = -0.04 inside recessed basin!)
+  // Main Clear Street-Corner Pond Water Surface (crystal-clear so pebbles & swimming koi fish shine!)
   const pondWaterGeo = new THREE.CircleGeometry(2.58, 36);
   pondWaterGeo.rotateX(-Math.PI / 2);
   const pondWaterMat = createWaterMaterial({
-    shallowColor: new THREE.Color(0x6fe8d4),
-    deepColor: new THREE.Color(0x1f8e94),
-    skyColor: new THREE.Color(0xdcf7ff),
-    opacity: 0.72,
+    shallowColor: new THREE.Color(0x52e0cb),
+    deepColor: new THREE.Color(0x16808a),
+    skyColor: new THREE.Color(0x9ce2f2),
+    opacity: 0.45,
     flowDir: new THREE.Vector2(0.06, 0.16),
     rippleCenter1: new THREE.Vector2(1.4, 8.7),
     rippleCenter2: new THREE.Vector2(2.4, 9.2),
@@ -2120,21 +2230,22 @@ function buildStreetCornerProps() {
     addCyl(car, 0.36, 0.36, 0.24, 14, M.rubber, [wx, 0.36, wz], [0, 0, Math.PI / 2]);
     addCyl(car, 0.18, 0.18, 0.26, 10, M.rust, [wx, 0.36, wz], [0, 0, Math.PI / 2]);
   }
-  // RICH SOIL MOUND ON THE CAR ROOF & HOOD GROWING SHRUBS, GRASS & WILDFLOWERS!
-  addMesh(car, new THREE.DodecahedronGeometry(0.92, 1), M.soil, [0, 1.64, -0.22], [0, 0, 0], [0.85, 0.22, 0.98]);
-  addMossCushion(car, 0.05, 1.78, -0.20, 0.82, 0.18, 0.94, true);
-  addMesh(car, new THREE.DodecahedronGeometry(0.56, 1), M.canopyCore, [-0.15, 2.18, -0.45], [0, 0.4, 0], [1.1, 0.82, 0.95], { noOutline: true });
-  addMesh(car, new THREE.DodecahedronGeometry(0.42, 1), M.canopyCore, [0.32, 2.05, -0.08], [0, 1.2, 0], [0.95, 0.78, 0.92], { noOutline: true });
-  addFernCluster(car, 0.12, 1.78, 0.35, 0.78, 6);
-  addGrassTuft(car, -0.35, 1.78, 0.22, 8, 0.28, 0.56);
-  addWildflowerPatch(car, 0.08, 1.82, -0.05, 10, 0.68);
-  // Moss & flowers creeping on hood too + surrounding mossy dirt mound burying the lower wheels!
-  addMossCushion(car, -0.1, 1.02, 1.32, 0.68, 0.14, 0.48, true);
-  addWildflowerPatch(car, 0.1, 1.04, 1.38, 5, 0.36);
-  addMesh(g, new THREE.DodecahedronGeometry(2.35, 1), M.soil, [8.55, -0.15, 0.95], [0, 0.4, 0], [1.05, 0.24, 1.35], { cast: false });
-  addMossCushion(g, 8.45, 0.12, 0.85, 2.25, 0.22, 2.65, false);
-  addGrassTuft(g, 7.1, 0.12, 2.4, 9, 0.32, 0.62);
-  addGrassTuft(g, 9.7, 0.12, -0.6, 8, 0.28, 0.58);
+  // RICH SOIL MOUND ON THE CAR ROOF & HOOD GROWING LEAFY SHRUBS, GRASS & WILDFLOWERS!
+  addMesh(car, new THREE.DodecahedronGeometry(0.90, 1), M.soil, [0, 1.62, -0.22], [0, 0, 0], [0.82, 0.18, 0.94]);
+  addMossCushion(car, 0.04, 1.72, -0.20, 0.76, 0.10, 0.88, true);
+  addLeafyShrub(car, -0.14, 1.76, -0.42, 0.62);
+  addLeafyShrub(car, 0.28, 1.74, -0.04, 0.48);
+  addFernCluster(car, 0.12, 1.76, 0.35, 0.78, 7);
+  addGrassTuft(car, -0.35, 1.76, 0.22, 9, 0.28, 0.56);
+  addWildflowerPatch(car, 0.08, 1.80, -0.05, 12, 0.68);
+  // Moss & flowers creeping on hood + surrounding mossy dirt mound burying the lower wheels!
+  addMossCushion(car, -0.1, 1.00, 1.32, 0.64, 0.09, 0.46, true);
+  addWildflowerPatch(car, 0.1, 1.02, 1.38, 6, 0.36);
+  addMesh(g, new THREE.DodecahedronGeometry(2.30, 1), M.soil, [8.55, -0.18, 0.95], [0, 0.4, 0], [1.02, 0.20, 1.32], { cast: false });
+  addMossCushion(g, 8.45, 0.05, 0.85, 2.05, 0.11, 2.35, false);
+  addGrassTuft(g, 7.1, 0.08, 2.4, 10, 0.32, 0.65);
+  addGrassTuft(g, 9.7, 0.08, -0.6, 9, 0.28, 0.58);
+  addWildflowerPatch(g, 7.2, 0.08, 1.9, 6, 0.55);
 
   // --- 5.13 Utility Poles & Sagging Utility Wires Wrapped in Vines (垂落的电线被藤蔓当作藤架) ---
   const addUtilityPole = (x, z, h, tiltX = 0, tiltZ = 0) => {
@@ -2253,20 +2364,20 @@ function buildAtmosphereAndLife(perchWireCurve) {
   const rayQuat = new THREE.Quaternion().setFromUnitVectors(upVec, sunDir.clone().normalize());
 
   const rays = [
-    // 4 Radiant beams pouring through shattered 3F roof hole directly into the sunny 1F interior!
-    { target: [-1.1, 0.4, -7.8], len: 13.5, rTop: 0.72, rBot: 1.85, op: 0.24 }, // illuminates old piano!
-    { target: [-1.2, 0.4, -1.6], len: 14.5, rTop: 0.95, rBot: 2.35, op: 0.26 }, // illuminates flooded 1F pond & chandelier!
-    { target: [0.3,  0.5, -4.8], len: 13.8, rTop: 0.68, rBot: 1.75, op: 0.21 }, // illuminates dusty sofa!
-    { target: [-5.6, 0.5, -1.2], len: 13.0, rTop: 0.62, rBot: 1.55, op: 0.18 }, // illuminates fallen shelves!
+    // 4 Radiant golden beams pouring through shattered 3F roof hole directly into the sunny 1F interior!
+    { target: [-1.1, 0.4, -7.8], len: 13.5, rTop: 0.78, rBot: 2.05, op: 0.34 }, // illuminates old piano!
+    { target: [-1.2, 0.4, -1.6], len: 14.5, rTop: 1.05, rBot: 2.55, op: 0.38 }, // illuminates flooded 1F pond & chandelier!
+    { target: [0.3,  0.5, -4.8], len: 13.8, rTop: 0.72, rBot: 1.85, op: 0.30 }, // illuminates dusty sofa!
+    { target: [-5.6, 0.5, -1.2], len: 13.0, rTop: 0.65, rBot: 1.65, op: 0.26 }, // illuminates fallen shelves!
     // 3 Sunbeams filtering through banyan canopy gaps down onto street corner, car & clear pond!
-    { target: [1.8,  0.0,  8.4], len: 15.5, rTop: 0.85, rBot: 2.25, op: 0.19 }, // sparkles on clear street pond!
-    { target: [8.2,  1.2,  1.0], len: 14.2, rTop: 0.78, rBot: 2.05, op: 0.18 }, // illuminates car-roof wildflowers!
-    { target: [-3.2, 0.8,  2.8], len: 14.0, rTop: 0.65, rBot: 1.70, op: 0.16 }, // kisses vending machine & moss!
+    { target: [1.8,  0.0,  8.4], len: 15.5, rTop: 0.85, rBot: 2.25, op: 0.26 }, // sparkles on clear street pond!
+    { target: [8.2,  1.2,  1.0], len: 14.2, rTop: 0.78, rBot: 2.05, op: 0.24 }, // illuminates car-roof wildflowers!
+    { target: [-3.2, 0.8,  2.8], len: 14.0, rTop: 0.65, rBot: 1.70, op: 0.22 }, // kisses vending machine & moss!
   ];
 
   for (const r of rays) {
     const geo = new THREE.CylinderGeometry(r.rTop, r.rBot, r.len, 16, 1, true);
-    const mat = createGodRayMaterial(r.op, 0xffecac);
+    const mat = createGodRayMaterial(r.op, 0xffe48c);
     const mesh = new THREE.Mesh(geo, mat);
     const center = new THREE.Vector3(...r.target).addScaledVector(sunDir, r.len * 0.48);
     mesh.position.copy(center);
@@ -2345,13 +2456,13 @@ function buildAtmosphereAndLife(perchWireCurve) {
   dustPoints.renderOrder = 25;
   g.add(dustPoints);
 
-  // --- 7.3 Swimming Little Fish in Clear Street Pond (几尾小鱼游动) ---
-  const fishColors = [0xff6b3d, 0xffb83d, 0xf8f3e4, 0xf25244, 0xff9248];
+  // --- 7.3 Swimming Little Fish in Clear Street Pond (几尾鲜艳通透的小鱼清晰可见!) ---
+  const fishColors = [0xff5e2e, 0xffb830, 0xfff4e0, 0xf24236, 0xff8c38];
   for (let i = 0; i < 5; i++) {
     const fg = new THREE.Group();
-    const fMat = createCelMaterial({ color: fishColors[i], dappled: false, rimStrength: 0.25 });
-    const body = addMesh(fg, new THREE.ConeGeometry(0.055, 0.22, 6), fMat, [0, 0, 0], [Math.PI / 2, 0, 0], [0.75, 1, 1.1], { cast: false });
-    const tail = addMesh(fg, new THREE.PlaneGeometry(0.09, 0.09), fMat, [0, 0, -0.14], [0, Math.PI / 2, 0], [1, 1, 1], { cast: false, noOutline: true });
+    const fMat = createCelMaterial({ color: fishColors[i], dappled: false, rimStrength: 0.32 });
+    const body = addMesh(fg, new THREE.ConeGeometry(0.082, 0.34, 7), fMat, [0, 0, 0], [Math.PI / 2, 0, 0], [0.78, 1, 1.15], { cast: false });
+    const tail = addMesh(fg, new THREE.PlaneGeometry(0.14, 0.13), fMat, [0, 0, -0.21], [0, Math.PI / 2, 0], [1, 1, 1], { cast: false, noOutline: true });
     g.add(fg);
     animatedFish.push({
       group: fg,
@@ -2359,7 +2470,7 @@ function buildAtmosphereAndLife(perchWireCurve) {
       tail,
       cx: 1.6 + rand(-0.45, 0.45),
       cz: 8.8 + rand(-0.35, 0.35),
-      y: -0.22 - rand(0.02, 0.10),
+      y: -0.17 - rand(0.02, 0.08),
       rx: rand(0.65, 1.35),
       rz: rand(0.45, 0.95),
       speed: rand(0.45, 0.85) * (i % 2 === 0 ? 1 : -1),
@@ -2465,7 +2576,7 @@ function buildAtmosphereAndLife(perchWireCurve) {
   const dropGeo = new THREE.SphereGeometry(0.042, 6, 6);
   dropGeo.scale(0.85, 1.45, 0.85);
   const dropMat = new THREE.MeshBasicMaterial({ color: 0xe6fbff, transparent: true, opacity: 0.86 });
-  const ringGeo = new THREE.RingGeometry(0.05, 0.095, 16);
+  const ringGeo = new THREE.RingGeometry(0.068, 0.086, 20);
   ringGeo.rotateX(-Math.PI / 2);
 
   const dripSources = [
@@ -2478,17 +2589,17 @@ function buildAtmosphereAndLife(perchWireCurve) {
   ];
   for (const ds of dripSources) {
     const drop = addMesh(g, dropGeo, dropMat, [ds.x, ds.yStart, ds.z], [0, 0, 0], [1, 1, 1], { cast: false, noOutline: true });
-    const ringMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.0, side: THREE.DoubleSide });
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0xcffaff, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
     const ring = addMesh(g, ringGeo, ringMat, [ds.x, ds.yEnd + 0.02, ds.z], [0, 0, 0], [1, 1, 1], { cast: false, noOutline: true });
     animatedDroplets.push({ ...ds, mesh: drop, ring, ringMat });
   }
 
   // --- 7.7 Very Faint Drifting Distant Mist (远处有极淡的雾气缓慢流动) ---
-  const mistMat = createMistMaterial(0.14);
-  const mistRingGeo = new THREE.CylinderGeometry(36, 39, 14, 36, 1, true);
-  addMesh(g, mistRingGeo, mistMat, [0, 0.5, 0], [0, 0, 0], [1, 1, 1], { cast: false, receive: false, noOutline: true });
-  const mistLowerGeo = new THREE.CylinderGeometry(24, 29, 7, 32, 1, true);
-  addMesh(g, mistLowerGeo, createMistMaterial(0.10), [0, -3.5, 0], [0, 1.2, 0], [1, 1, 1], { cast: false, receive: false, noOutline: true });
+  const mistMat = createMistMaterial(0.085);
+  const mistRingGeo = new THREE.CylinderGeometry(42, 46, 13, 36, 1, true);
+  addMesh(g, mistRingGeo, mistMat, [0, 0.2, 0], [0, 0, 0], [1, 1, 1], { cast: false, receive: false, noOutline: true });
+  const mistLowerGeo = new THREE.CylinderGeometry(28, 34, 6.5, 32, 1, true);
+  addMesh(g, mistLowerGeo, createMistMaterial(0.07), [0, -4.0, 0], [0, 1.2, 0], [1, 1, 1], { cast: false, receive: false, noOutline: true });
 }
 
 // ============================================================================
