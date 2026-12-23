@@ -1255,10 +1255,10 @@ function buildBuildingInterior() {
     noOutline: true,
   });
 
-  // --- Old Upright Piano (旧钢琴) bathed in golden light near North interior wall ---
+  // --- Old Upright Piano (旧钢琴) bathed in golden Tyndall light near North interior wall ---
   const piano = new THREE.Group();
-  piano.position.set(-1.1, 0.31, -8.35);
-  piano.rotation.y = 0.08;
+  piano.position.set(-2.15, 0.31, -8.35);
+  piano.rotation.y = 0.14;
   // Main upright mahogany cabinet
   addBox(piano, 1.72, 1.42, 0.68, M.pianoWood, [0, 0.71, 0]);
   // Keyboard shelf
@@ -1641,17 +1641,17 @@ function buildBanyanTree() {
     const pf = canopyPuffs[i];
     dummy.position.set(pf.center[0], pf.center[1], pf.center[2]);
     dummy.rotation.set(rand(-0.18, 0.18), rand(0, Math.PI * 2), rand(-0.18, 0.18));
-    // Core tucked slightly inside the leaf-card envelope so silhouette is 100% crisp leaves!
-    dummy.scale.set(pf.r * rand(0.84, 0.98), pf.r * rand(0.68, 0.84), pf.r * rand(0.84, 0.98));
+    // Core tucked strictly inside the lush leaf-card envelope so 100% of silhouette is crisp leaves!
+    dummy.scale.set(pf.r * rand(0.62, 0.74), pf.r * rand(0.50, 0.64), pf.r * rand(0.62, 0.74));
     dummy.updateMatrix();
     puffInst.setMatrixAt(i, dummy.matrix);
 
-    // Dense painterly banyan leaf-cluster cards breaking up EVERY smooth edge into luminous foliage!
-    const cardsPerPuff = 30;
+    // Dense painterly banyan leaf-cluster cards enveloping every lobe cleanly!
+    const cardsPerPuff = 34;
     for (let c = 0; c < cardsPerPuff; c++) {
       const theta = rand(0, Math.PI * 2);
-      const phi = rand(0.08, Math.PI * 0.86);
-      const rad = pf.r * rand(0.76, 1.18);
+      const phi = rand(0.06, Math.PI * 0.88);
+      const rad = pf.r * rand(0.64, 1.15);
       const lx = pf.center[0] + Math.sin(phi) * Math.cos(theta) * rad;
       const ly = pf.center[1] + Math.cos(phi) * rad * 0.62;
       const lz = pf.center[2] + Math.sin(phi) * Math.sin(theta) * rad;
@@ -1659,7 +1659,7 @@ function buildBanyanTree() {
         canopyCardTransforms,
         [lx, ly, lz],
         [rand(-1.05, 1.05), rand(0, Math.PI * 2), rand(-0.75, 0.75)],
-        rand(1.35, 2.35)
+        rand(1.42, 2.48)
       );
     }
   }
@@ -1963,11 +1963,11 @@ function buildStreetCornerProps() {
   // Snapped concrete footing + bent rusty rebar stub at (9.8, 0, -8.8)
   addCyl(g, 0.36, 0.44, 0.54, 10, M.concreteSlab, [9.8, 0.26, -8.8]);
   addCyl(g, 0.13, 0.14, 0.44, 8, M.rustDark, [9.8, 0.62, -8.8], [0.35, 0, 0.22]);
-  // Fallen steel post + nostalgic billboard resting naturally on the East asphalt!
+  // Fallen steel post + nostalgic billboard resting cleanly ON TOP of the East asphalt!
   const bb = new THREE.Group();
-  bb.position.set(8.35, 0.16, -6.95);
-  bb.rotation.set(1.26, -0.46, 0.14); // collapsed flat-angled onto the road surface!
-  addCyl(bb, 0.11, 0.13, 2.25, 8, M.rust, [0, -1.1, 0]);
+  bb.position.set(8.25, 0.30, -6.95);
+  bb.rotation.set(1.46, -0.46, 0.06);
+  addCyl(bb, 0.11, 0.13, 2.15, 8, M.rust, [0, -1.05, 0]);
   addBox(bb, 3.45, 1.78, 0.18, M.rustDark, [0, 0.85, 0]);
   addMesh(bb, new THREE.PlaneGeometry(3.26, 1.60), M.billboardAd, [0, 0.85, 0.10]);
   addMesh(bb, new THREE.PlaneGeometry(3.26, 1.60), M.billboardAd, [0, 0.85, -0.10], [0, Math.PI, 0]);
@@ -2364,27 +2364,37 @@ function buildAtmosphereAndLife(perchWireCurve) {
   const rayQuat = new THREE.Quaternion().setFromUnitVectors(upVec, sunDir.clone().normalize());
 
   const rays = [
-    // 4 Radiant golden beams pouring through shattered 3F roof hole directly into the sunny 1F interior!
-    { target: [-1.1, 0.4, -7.8], len: 13.5, rTop: 0.78, rBot: 2.05, op: 0.34 }, // illuminates old piano!
-    { target: [-1.2, 0.4, -1.6], len: 14.5, rTop: 1.05, rBot: 2.55, op: 0.38 }, // illuminates flooded 1F pond & chandelier!
-    { target: [0.3,  0.5, -4.8], len: 13.8, rTop: 0.72, rBot: 1.85, op: 0.30 }, // illuminates dusty sofa!
-    { target: [-5.6, 0.5, -1.2], len: 13.0, rTop: 0.65, rBot: 1.65, op: 0.26 }, // illuminates fallen shelves!
+    // 4 Radiant dual-core golden Tyndall beams pouring straight into the bright 1F interior!
+    { target: [-2.1, 0.4, -7.8], len: 13.5, rTop: 0.72, rBot: 1.95, op: 0.36, dual: true }, // illuminates old piano!
+    { target: [-1.2, 0.4, -1.6], len: 14.5, rTop: 0.92, rBot: 2.35, op: 0.40, dual: true }, // illuminates flooded 1F pond & chandelier!
+    { target: [0.3,  0.5, -4.6], len: 13.8, rTop: 0.68, rBot: 1.75, op: 0.32, dual: true }, // illuminates dusty sofa!
+    { target: [-5.6, 0.5, -1.2], len: 13.0, rTop: 0.62, rBot: 1.55, op: 0.28, dual: false }, // illuminates fallen shelves!
     // 3 Sunbeams filtering through banyan canopy gaps down onto street corner, car & clear pond!
-    { target: [1.8,  0.0,  8.4], len: 15.5, rTop: 0.85, rBot: 2.25, op: 0.26 }, // sparkles on clear street pond!
-    { target: [8.2,  1.2,  1.0], len: 14.2, rTop: 0.78, rBot: 2.05, op: 0.24 }, // illuminates car-roof wildflowers!
-    { target: [-3.2, 0.8,  2.8], len: 14.0, rTop: 0.65, rBot: 1.70, op: 0.22 }, // kisses vending machine & moss!
+    { target: [1.8,  0.0,  8.4], len: 15.5, rTop: 0.82, rBot: 2.15, op: 0.28, dual: true }, // sparkles on clear street pond!
+    { target: [8.2,  1.2,  1.0], len: 14.2, rTop: 0.74, rBot: 1.95, op: 0.24, dual: false }, // illuminates car-roof wildflowers!
+    { target: [-3.2, 0.8,  2.8], len: 14.0, rTop: 0.62, rBot: 1.60, op: 0.22, dual: false }, // kisses vending machine & moss!
   ];
 
   for (const r of rays) {
-    const geo = new THREE.CylinderGeometry(r.rTop, r.rBot, r.len, 16, 1, true);
-    const mat = createGodRayMaterial(r.op, 0xffe48c);
-    const mesh = new THREE.Mesh(geo, mat);
     const center = new THREE.Vector3(...r.target).addScaledVector(sunDir, r.len * 0.48);
+    // Soft outer volumetric glow sheath
+    const geo = new THREE.CylinderGeometry(r.rTop, r.rBot, r.len, 16, 1, true);
+    const mesh = new THREE.Mesh(geo, createGodRayMaterial(r.op, 0xffdf78));
     mesh.position.copy(center);
     mesh.quaternion.copy(rayQuat);
     mesh.userData.noOutline = true;
     mesh.renderOrder = 20;
     g.add(mesh);
+    // Crisp luminous inner sun-shaft core for unmistakable Makoto Shinkai Tyndall beams!
+    if (r.dual) {
+      const innerGeo = new THREE.CylinderGeometry(r.rTop * 0.42, r.rBot * 0.46, r.len, 14, 1, true);
+      const innerMesh = new THREE.Mesh(innerGeo, createGodRayMaterial(r.op * 0.95, 0xfff0aa));
+      innerMesh.position.copy(center);
+      innerMesh.quaternion.copy(rayQuat);
+      innerMesh.userData.noOutline = true;
+      innerMesh.renderOrder = 21;
+      g.add(innerMesh);
+    }
   }
 
   // --- 7.2 Floating Golden Dust Motes & Dandelion Fluff (光柱中漂浮的尘埃与蒲公英绒毛) ---
@@ -2457,22 +2467,28 @@ function buildAtmosphereAndLife(perchWireCurve) {
   g.add(dustPoints);
 
   // --- 7.3 Swimming Little Fish in Clear Street Pond (几尾鲜艳通透的小鱼清晰可见!) ---
-  const fishColors = [0xff5e2e, 0xffb830, 0xfff4e0, 0xf24236, 0xff8c38];
+  const fishColors = [0xff5524, 0xffae24, 0xfff4e0, 0xf2382c, 0xff7e2e];
   for (let i = 0; i < 5; i++) {
     const fg = new THREE.Group();
-    const fMat = createCelMaterial({ color: fishColors[i], dappled: false, rimStrength: 0.32 });
-    const body = addMesh(fg, new THREE.ConeGeometry(0.082, 0.34, 7), fMat, [0, 0, 0], [Math.PI / 2, 0, 0], [0.78, 1, 1.15], { cast: false });
-    const tail = addMesh(fg, new THREE.PlaneGeometry(0.14, 0.13), fMat, [0, 0, -0.21], [0, Math.PI / 2, 0], [1, 1, 1], { cast: false, noOutline: true });
+    const fMat = createCelMaterial({
+      color: fishColors[i],
+      emissive: fishColors[i],
+      emissiveIntensity: 0.22,
+      dappled: false,
+      rimStrength: 0.35,
+    });
+    const body = addMesh(fg, new THREE.ConeGeometry(0.092, 0.38, 7), fMat, [0, 0, 0], [Math.PI / 2, 0, 0], [0.80, 1, 1.15], { cast: false });
+    const tail = addMesh(fg, new THREE.PlaneGeometry(0.16, 0.14), fMat, [0, 0, -0.23], [0, Math.PI / 2, 0], [1, 1, 1], { cast: false, noOutline: true });
     g.add(fg);
     animatedFish.push({
       group: fg,
       body,
       tail,
-      cx: 1.6 + rand(-0.45, 0.45),
-      cz: 8.8 + rand(-0.35, 0.35),
-      y: -0.17 - rand(0.02, 0.08),
-      rx: rand(0.65, 1.35),
-      rz: rand(0.45, 0.95),
+      cx: 1.6 + rand(-0.42, 0.42),
+      cz: 8.8 + rand(-0.32, 0.32),
+      y: -0.10 - rand(0.01, 0.05),
+      rx: rand(0.65, 1.32),
+      rz: rand(0.45, 0.92),
       speed: rand(0.45, 0.85) * (i % 2 === 0 ? 1 : -1),
       phase: rand(0, Math.PI * 2),
     });
