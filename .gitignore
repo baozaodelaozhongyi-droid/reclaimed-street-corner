@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+renders/
+_site/
+node_modules/
+package.json
+package-lock.json

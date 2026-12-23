@@ -781,18 +781,18 @@ def build_diorama_base():
             make_cylinder(f"CutPipeFlange_{tag}_{k}", r * 1.18, r * 1.18, 0.08, 14, (px + dvec[0] * 0.15, py, pz + dvec[2] * 0.15), "MAT_Rust", rot_t=rot, bevel=0.01)
             make_cylinder(f"CutPipeBore_{tag}_{k}", r * 0.76, r * 0.76, 0.76, 12, (px, py, pz), "MAT_DarkMetal", rot_t=rot)
 
-        # Sculpted multi-forking gnarled roots & vines hugging tightly over the cutaway edges!
+    # Sculpted multi-forking gnarled roots emerging cleanly from the fractured concrete cutaway layer!
         for i in range(6):
             along = -10.1 + i * 3.85 + rand(-0.6, 0.6)
             px = along if axis == "z" else val
             pz = val if axis == "z" else along
-            start_y = 0.23 if ((axis == "z" and val < 0) or (axis == "x" and val < 0) or along < 4.0) else 0.01
-            drop = rand(2.1, 3.5)
+            start_y = -0.18 if ((axis == "z" and val < 0) or (axis == "x" and val < 0) or along < 4.0) else -0.26
+            drop = rand(2.0, 3.1)
             pts = [
-                (px - dvec[0] * 0.45, start_y + 0.02, pz - dvec[2] * 0.45),
-                (px + dvec[0] * 0.06, start_y - 0.10, pz + dvec[2] * 0.06),
-                (px + dvec[0] * 0.14 + (rand(-0.26, 0.26) if axis == "z" else 0), start_y - drop * 0.46, pz + dvec[2] * 0.14 + (rand(-0.26, 0.26) if axis == "x" else 0)),
-                (px + dvec[0] * 0.11 + (rand(-0.42, 0.42) if axis == "z" else 0), start_y - drop, pz + dvec[2] * 0.11 + (rand(-0.42, 0.42) if axis == "x" else 0)),
+                (px - dvec[0] * 0.25, start_y, pz - dvec[2] * 0.25),
+                (px + dvec[0] * 0.08, start_y - 0.14, pz + dvec[2] * 0.08),
+                (px + dvec[0] * 0.15 + (rand(-0.26, 0.26) if axis == "z" else 0), start_y - drop * 0.48, pz + dvec[2] * 0.15 + (rand(-0.26, 0.26) if axis == "x" else 0)),
+                (px + dvec[0] * 0.12 + (rand(-0.42, 0.42) if axis == "z" else 0), start_y - drop, pz + dvec[2] * 0.12 + (rand(-0.42, 0.42) if axis == "x" else 0)),
             ]
             make_tapered_tube(f"EdgeRoot_{tag}_{i}", pts, rand(0.08, 0.13), 0.018, "MAT_Bark", res_u=10, bevel_res=4, flute_amp=0.012)
             # Side rootlet branch
@@ -852,9 +852,26 @@ def build_corner_building():
                 )
 
     # Standing Back North Wall (z=-9.56) & West Wall (x=-9.56) with Molded Horizontal Spandrel Cornices!
+    def apply_wall_height_uv(obj, height_m, u_scale=0.22):
+        """Maps vertical V cleanly [0..1] from bottom to top so wainscoting sits right on the floor!"""
+        bm_w = bmesh.new()
+        bm_w.from_mesh(obj.data)
+        uv_l = bm_w.loops.layers.uv.verify()
+        half_h = height_m * 0.5
+        for f in bm_w.faces:
+            for loop in f.loops:
+                c = loop.vert.co
+                v_val = max(0.0, min(1.0, (c.z + half_h) / height_m))
+                u_val = (c.x + c.y) * u_scale
+                loop[uv_l].uv = (u_val, v_val)
+        bm_w.to_mesh(obj.data)
+        bm_w.free()
+
     make_beveled_box("WallNorthExt", (11.45, 9.20, 0.24), (-3.9, 4.84, -9.58), "MAT_Concrete", bevel=0.025)
-    make_beveled_box("WallNorth1FInt", (11.1, 3.20, 0.08), (-3.9, 1.92, -9.42), "MAT_InteriorWall", bevel=0.01)
-    make_beveled_box("WallNorth2FInt", (11.1, 2.90, 0.08), (-3.9, 5.04, -9.42), "MAT_InteriorWall", bevel=0.01)
+    w_n1 = make_beveled_box("WallNorth1FInt", (11.1, 3.20, 0.08), (-3.9, 1.92, -9.42), "MAT_InteriorWall", bevel=0.01)
+    w_n2 = make_beveled_box("WallNorth2FInt", (11.1, 2.90, 0.08), (-3.9, 5.04, -9.42), "MAT_InteriorWall", bevel=0.01)
+    apply_wall_height_uv(w_n1, 3.20)
+    apply_wall_height_uv(w_n2, 2.90)
     # Horizontal molded cornice bands on exterior walls for true Japanese concrete architecture feel
     for fy in (3.52, 6.55):
         make_beveled_box(f"CorniceN_{fy}", (11.7, 0.18, 0.36), (-3.9, fy, -9.62), "MAT_ConcreteSlab", bevel=0.02)
@@ -864,8 +881,10 @@ def build_corner_building():
     make_beveled_box("WallWestExtA", (0.26, 9.20, 7.25), (-9.56, 4.84, -5.9), "MAT_ConcreteGraffiti", bevel=0.025)
     make_beveled_box("WallWestExtB", (0.26, 3.30, 4.25), (-9.56, 1.90, -0.3), "MAT_ConcreteGraffiti", bevel=0.025)
     make_beveled_box("WallWestExtC", (0.26, 2.60, 4.25), (-9.56, 5.30, -0.3), "MAT_Concrete", bevel=0.025)
-    make_beveled_box("WallWest1FInt", (0.08, 3.20, 10.9), (-9.40, 1.92, -3.9), "MAT_InteriorWall", bevel=0.01)
-    make_beveled_box("WallWest2FInt", (0.08, 2.88, 10.9), (-9.40, 5.04, -3.9), "MAT_InteriorWall", bevel=0.01)
+    w_w1 = make_beveled_box("WallWest1FInt", (0.08, 3.20, 10.9), (-9.40, 1.92, -3.9), "MAT_InteriorWall", bevel=0.01)
+    w_w2 = make_beveled_box("WallWest2FInt", (0.08, 2.88, 10.9), (-9.40, 5.04, -3.9), "MAT_InteriorWall", bevel=0.01)
+    apply_wall_height_uv(w_w1, 3.20)
+    apply_wall_height_uv(w_w2, 2.88)
 
     # Front-South 1F Facade (z=+1.68) — Left graffiti wall + doorway + Right wide-open shattered storefront!
     make_beveled_box("WallSouth1FL", (2.72, 3.28, 0.28), (-8.25, 1.88, 1.68), "MAT_ConcreteGraffiti", bevel=0.025)
@@ -1577,9 +1596,22 @@ def build_retro_car():
         make_cylinder(f"CarRim_{wi}", 0.20, 0.20, 0.27, 14, cp(wx, 0.36, wz), "MAT_Rust", rot_t=(crot[0], crot[1], crot[2] + math.pi * 0.5), bevel=0.02)
         make_cylinder(f"CarHub_{wi}", 0.09, 0.09, 0.29, 10, cp(wx, 0.36, wz), "MAT_Steel", rot_t=(crot[0], crot[1], crot[2] + math.pi * 0.5), bevel=0.015)
 
-    # Sculpted Earth Mound on Car Roof & Hood + Surrounding Half-Buried Soil Mound!
-    make_sculpted_rock("CarRoofSoil", cp(0, 1.66, -0.24), (0.80, 0.18, 0.92), "MAT_Soil", subdiv=2, disp=0.16, seed=41)
-    make_moss_bed("CarRoofMoss", cp(0.04, 1.76, -0.22), 0.74, 0.09, 0.84, bright=True)
+    # Sculpted Earth Mound sitting strictly ON TOP of Car Roof (flat underside — zero cabin poke!)
+    bm_rs = bmesh.new()
+    bmesh.ops.create_icosphere(bm_rs, subdivisions=2, radius=1.0)
+    for v in bm_rs.verts:
+        n = math.sin(v.co.x * 3.4 + 41) * math.cos(v.co.y * 3.1) * 0.14
+        vz = 0.0 if v.co.z < 0 else v.co.z * (1.0 + n)
+        v.co = Vector((v.co.x * 0.78 * (1.0 + n), v.co.y * 0.90 * (1.0 + n), vz * 0.24))
+    rsm = bpy.data.meshes.new("CarRoofSoil")
+    bm_rs.to_mesh(rsm)
+    bm_rs.free()
+    apply_cubic_uv(rsm, 0.5)
+    rso = bpy.data.objects.new("CarRoofSoil", rsm)
+    rso.location = pt(*cp(0, 1.63, -0.24))
+    rso.rotation_euler = three_euler_to_blender(crot)
+    link_obj(rso, "MAT_Soil", smooth=True)
+    make_moss_bed("CarRoofMoss", cp(0.04, 1.78, -0.22), 0.72, 0.08, 0.82, bright=True)
     make_fern("CarRoofFern", cp(0.12, 1.78, 0.32), scale=0.76, fronds=7)
     make_grass_tuft("CarRoofGrass", cp(-0.32, 1.78, 0.18), blades=10, h_min=0.26, h_max=0.56)
     make_wildflowers("CarRoofFlw", cp(0.06, 1.80, -0.05), count=11, spread=0.62)
@@ -1651,9 +1683,10 @@ def build_street_props():
     make_beveled_box("LampHead", (0.64, 0.18, 0.34), lpos, "MAT_CreamPaint", rot_t=(0.18, -0.35, -0.30), bevel=0.06, bevel_segs=3, smooth=True)
     make_sculpted_rock("LampGlass", (lpos[0], lpos[1] - 0.10, lpos[2]), (0.20, 0.09, 0.13), "MAT_GlassBroken", subdiv=1, disp=0.14, seed=7)
 
-    # Cantilever Traffic Signal Mast Arm & Detailed 3-Light Horizontal Housing!
-    make_cylinder("SignalArm", 0.052, 0.068, 3.25, 10, tfp(1.58, 4.95, 0), "MAT_Steel", rot_t=(trot[0], trot[1], trot[2] + math.pi * 0.5))
-    spos = tfp(2.45, 4.78, 0.12)
+    # Cantilever Traffic Signal Mast Arm (exact pole-to-signal tube!) & Detailed 3-Light Housing!
+    make_tapered_tube("SignalArm", [tfp(0, 4.95, 0), tfp(2.75, 4.95, 0.04)], 0.064, 0.048, "MAT_Steel", res_u=6, bevel_res=4)
+    make_tapered_tube("SignalBrace", [tfp(0, 4.35, 0), tfp(0.95, 4.95, 0.01)], 0.028, 0.024, "MAT_RustDark", res_u=4, bevel_res=3)
+    spos = tfp(2.25, 4.82, 0.14)
     srot = (trot[0] + 0.12, trot[1] + 0.15, trot[2] - 0.18)
     R_sg = Euler(srot, "XYZ").to_matrix()
 
@@ -1797,19 +1830,18 @@ def build_street_props():
     ANCHORS["wall_vines"].append({"p0": [3.96, 0.5, -7.5], "p1": [3.96, 2.6, -4.9], "normal": "+X", "count": 40, "boug": True})
     ANCHORS["wall_vines"].append({"p0": [2.45, 0.6, -4.88], "p1": [3.9, 2.5, -4.88], "normal": "+Z", "count": 20, "boug": False})
 
-    # --- 5.6 Fallen Pillar Billboard (倒地的立柱广告牌) ---
+    # --- 5.6 Fallen Pillar Billboard (倒地的立柱广告牌, retro summer cider poster facing skyward!) ---
     make_cylinder("BBPedestal", 0.36, 0.44, 0.54, 14, (9.8, 0.27, -8.8), "MAT_ConcreteSlab", bevel=0.03)
     make_cylinder("BBStub", 0.13, 0.14, 0.44, 10, (9.8, 0.62, -8.8), "MAT_RustDark", rot_t=(0.35, 0, 0.22))
-    bbx, bby, bbz = 8.25, 0.30, -6.95
-    bbrot = (1.46, -0.46, 0.06)
+    bbx, bby, bbz = 8.25, 0.28, -6.95
+    bbrot = (-1.38, -0.46, 0.06)
     R_bb = Euler(bbrot, "XYZ").to_matrix()
     def bbp(lx, ly, lz):
         v = Vector((bbx, bby, bbz)) + R_bb @ Vector((lx, ly, lz))
         return (v.x, v.y, v.z)
-    make_cylinder("BBPole", 0.11, 0.13, 2.15, 10, bbp(0, -1.05, 0), "MAT_Rust", rot_t=bbrot)
+    make_tapered_tube("BBPole", [bbp(0, -1.95, 0), bbp(0, 0.05, 0)], 0.12, 0.10, "MAT_Rust", res_u=6, bevel_res=4)
     make_beveled_box("BBFrame", (3.48, 1.80, 0.18), bbp(0, 0.85, 0), "MAT_RustDark", rot_t=bbrot, bevel=0.025)
     make_plane_uv("BBAdFront", 3.28, 1.62, bbp(0, 0.85, 0.098), "MAT_BillboardAd", rot_t=bbrot)
-    make_plane_uv("BBAdBack", 3.28, 1.62, bbp(0, 0.85, -0.098), "MAT_BillboardAd", rot_t=(bbrot[0], bbrot[1] + math.pi, bbrot[2]))
     make_grass_tuft("BBGrass", (7.6, 0.01, -5.8), blades=10, h_min=0.28, h_max=0.56)
     make_moss_bed("BBMoss", (8.7, 0.08, -7.3), 0.62, 0.08, 0.52, bright=True)
     ANCHORS["wall_vines"].append({"p0": [7.2, 0.25, -7.2], "p1": [9.2, 0.85, -6.4], "normal": "top", "count": 16, "boug": False})
@@ -2134,17 +2166,81 @@ def bake_vertex_ao():
 
 
 # ============================================================================
-# 7. MERGE BY MATERIAL + EXPORT DRACO-COMPRESSED GLB & ANCHORS JSON
+# 7. BATCH MERGE BY MATERIAL + EXPORT DRACO-COMPRESSED GLB & ANCHORS JSON
+# Reduces 1,370+ individual objects down to ~45 ultra-fast GPU draw calls!
 # ============================================================================
+def merge_meshes_by_material():
+    t0 = time.time()
+    buckets = {}
+    for obj in list(ALL_CREATED_OBJECTS):
+        if obj.type != "MESH" or len(obj.data.polygons) == 0:
+            continue
+        mat_name = obj.data.materials[0].name if obj.data.materials else "MAT_Concrete"
+        no_out = bool(obj.get("noOutline"))
+        key = (mat_name, no_out)
+        buckets.setdefault(key, []).append(obj)
+
+    merged_objs = []
+    for (mat_name, no_out), objs in buckets.items():
+        if len(objs) == 1:
+            merged_objs.append(objs[0])
+            continue
+        bm_out = bmesh.new()
+        uv_out = bm_out.loops.layers.uv.verify()
+        col_out = bm_out.loops.layers.color.new("Col")
+
+        for obj in objs:
+            src_mesh = obj.data
+            bm_src = bmesh.new()
+            bm_src.from_mesh(src_mesh)
+            bm_src.transform(obj.matrix_world)
+            uv_src = bm_src.loops.layers.uv.active
+            col_src = bm_src.loops.layers.color.active
+
+            vmap = [bm_out.verts.new(v.co) for v in bm_src.verts]
+            for f in bm_src.faces:
+                try:
+                    nf = bm_out.faces.new([vmap[v.index] for v in f.verts])
+                    nf.smooth = f.smooth
+                    for src_l, dst_l in zip(f.loops, nf.loops):
+                        if uv_src is not None:
+                            dst_l[uv_out].uv = src_l[uv_src].uv
+                        if col_src is not None:
+                            dst_l[col_out] = src_l[col_src]
+                        else:
+                            dst_l[col_out] = (1.0, 1.0, 1.0, 1.0)
+                except ValueError:
+                    pass
+            bm_src.free()
+            bpy.data.objects.remove(obj, do_unlink=True)
+            bpy.data.meshes.remove(src_mesh, do_unlink=True)
+
+        mname = f"Merged_{mat_name}{'_noOut' if no_out else ''}"
+        new_mesh = bpy.data.meshes.new(mname)
+        bm_out.to_mesh(new_mesh)
+        bm_out.free()
+        if len(new_mesh.color_attributes) > 0:
+            new_mesh.color_attributes.active_color_index = 0
+            new_mesh.color_attributes.render_color_index = 0
+        new_obj = bpy.data.objects.new(mname, new_mesh)
+        bpy.context.scene.collection.objects.link(new_obj)
+        new_obj.data.materials.append(MATERIALS[mat_name])
+        if no_out:
+            new_obj["noOutline"] = True
+        merged_objs.append(new_obj)
+
+    ALL_CREATED_OBJECTS[:] = merged_objs
+    print(f"[Merge] Batched into {len(merged_objs)} optimized material meshes in {time.time() - t0:.2f}s")
+
+
 def export_scene(out_dir):
     os.makedirs(out_dir, exist_ok=True)
     glb_path = os.path.join(out_dir, "diorama.glb")
     anchors_path = os.path.join(out_dir, "scene_anchors.json")
 
-    # Select all objects and export cleanly to binary GLB with Draco compression!
     bpy.ops.object.select_all(action="SELECT")
     tri_count = sum(len(o.data.polygons) for o in ALL_CREATED_OBJECTS if o.type == "MESH")
-    print(f"[Export] Total meshes: {len(ALL_CREATED_OBJECTS)}, approx faces: {tri_count:,}")
+    print(f"[Export] Total batched meshes: {len(ALL_CREATED_OBJECTS)}, faces: {tri_count:,}")
 
     try:
         bpy.ops.export_scene.gltf(
@@ -2193,6 +2289,7 @@ def main():
     build_banyan_tree()
     build_street_props()
     bake_vertex_ao()
+    merge_meshes_by_material()
     out_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
     export_scene(out_dir)
 

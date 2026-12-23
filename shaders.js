@@ -603,7 +603,7 @@ export function createGodRayMaterial(opacity = 0.30, colorHex = 0xffe494) {
         float rays = 0.55 + 0.45 * (streak1 * 0.6 + streak2 * 0.4);
 
         float alpha = facing * vertical * rays * uOpacity;
-        gl_FragColor = vec4(uColor * alpha, alpha);
+        gl_FragColor = vec4(uColor * (alpha * 1.35), alpha);
       }
     `,
   });
